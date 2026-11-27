@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>My Cookie Clicker</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <h1>Cookie Clicker Sandbox</h1>
+    <p>所持Cookie: <span id="cookies">0</span></p>
+    <p>1秒あたりの生産量: <span id="cps">0</span></p>
+    <button id="click-button" type="button">クッキーをクリック</button>
+
+    <section id="generators"></section>
+
+    <section class="controls">
+      <button id="reset-button" type="button">リセット</button>
+      <label><input type="checkbox" id="consent-checkbox"> 操作ログの保存に同意する</label>
+    </section>
+  </main>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
