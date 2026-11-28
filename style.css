@@ -28,6 +28,7 @@ body {
   transition: transform 0.02s ease, background 0.2s ease;
   /* Prevent zoom on rapid taps on mobile platforms */
   touch-action: manipulation;
+  user-select: none; -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none;
 }
 
 #click-button:active {
@@ -54,6 +55,7 @@ body {
   cursor: pointer;
   /* generous hit area for accessibility */
   /* min-height defined above to ensure consistent sizing */
+  user-select: none; -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none;
 }
 
 /* Bottom controls */
@@ -93,7 +95,9 @@ button, input[type="button"], input[type="checkbox"] {
   background: #f9f9f9;
   cursor: pointer;
   transition: transform 0.02s ease, background 0.2s ease;
+  /* Respect touch actions for mobile */
   touch-action: manipulation;
+  user-select: none; -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none;
 }
 
 #reset-button:active {
