@@ -9,24 +9,22 @@ html, body {
 
 body {
   font-family: system-ui, sans-serif;
-  max-width: 860px; /* slightly wider to accommodate larger controls on desktop */
+  max-width: 860px;
   margin: 2rem auto;
   padding: 0 1rem;
   background: #fff;
   color: #111;
 }
 
-/* Primary action: click cookie with generous tap target */
 #click-button {
   font-size: 2rem;
   padding: 1.5rem 3rem;
-  min-height: 80px; /* larger tap target */
+  min-height: 80px;
   border-radius: 10px;
   border: 1px solid #bbb;
   background: #f9f9f9;
   cursor: pointer;
   transition: transform 0.02s ease, background 0.2s ease;
-  /* Prevent zoom on rapid taps on mobile platforms */
   touch-action: manipulation;
   user-select: none; -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none;
 }
@@ -35,7 +33,6 @@ body {
   transform: scale(0.98);
 }
 
-/* Generators area: larger, clearly spaced buttons */
 #generators {
   display: flex;
   flex-direction: column;
@@ -53,12 +50,9 @@ body {
   text-align: left;
   width: 100%;
   cursor: pointer;
-  /* generous hit area for accessibility */
-  /* min-height defined above to ensure consistent sizing */
   user-select: none; -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none;
 }
 
-/* Bottom controls */
 .controls {
   display: flex;
   flex-direction: column;
@@ -66,7 +60,6 @@ body {
   margin-top: 1rem;
 }
 
-/* Improve readability on small screens */
 @media (min-width: 720px) {
   body {
     display: block;
@@ -76,7 +69,6 @@ body {
   }
 }
 
-/* Base box sizing and safe hit areas */
 *, *::before, *::after {
   box-sizing: border-box;
 }
@@ -85,7 +77,6 @@ button, input[type="button"], input[type="checkbox"] {
   touch-action: manipulation;
 }
 
-/* Ensure reset button is also sized appropriately for accessibility */
 #reset-button {
   font-size: 2rem;
   padding: 1.5rem 3rem;
@@ -95,7 +86,6 @@ button, input[type="button"], input[type="checkbox"] {
   background: #f9f9f9;
   cursor: pointer;
   transition: transform 0.02s ease, background 0.2s ease;
-  /* Respect touch actions for mobile */
   touch-action: manipulation;
   user-select: none; -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none;
 }
@@ -104,12 +94,27 @@ button, input[type="button"], input[type="checkbox"] {
   transform: scale(0.98);
 }
 
-/* Synergy items styling */
 .synergy-section {
   margin-top: 1rem;
 }
 .synergy-item {
   padding: 0.4rem 0;
-  font-family: monospace;
   font-size: 0.95rem;
+}
+
+.return-report {
+  background: #fff6e0;
+  border: 1px solid #e0c080;
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  font-size: 1rem;
+}
+.return-report:empty {
+  display: none;
+}
+
+.purchase-suggestion {
+  font-size: 0.95rem;
+  color: #444;
+  margin: 0.5rem 0;
 }
