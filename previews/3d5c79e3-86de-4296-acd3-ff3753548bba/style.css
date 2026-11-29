@@ -1,0 +1,143 @@
+/* Global accessibility and touch target improvements */
+:root {
+  font-size: 18px; /* base font size for readability */
+}
+
+html, body {
+  height: 100%;
+}
+
+body {
+  font-family: system-ui, sans-serif;
+  max-width: 860px;
+  margin: 2rem auto;
+  padding: 0 1rem;
+  background: #fff;
+  color: #111;
+}
+
+#click-button {
+  font-size: 2rem;
+  padding: 1.5rem 3rem;
+  min-height: 80px;
+  border-radius: 10px;
+  border: 1px solid #bbb;
+  background: #f9f9f9;
+  cursor: pointer;
+  transition: transform 0.02s ease, background 0.2s ease;
+  touch-action: manipulation;
+  user-select: none; -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none;
+}
+
+#click-button:active {
+  transform: scale(0.98);
+}
+
+#generators {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  margin: 1.25rem 0 0.5rem 0;
+}
+
+#generators button {
+  min-height: 72px;
+  font-size: 1.15rem;
+  padding: 0.9rem 1rem;
+  border-radius: 8px;
+  border: 1px solid #bbb;
+  background: #f8f8f8;
+  text-align: left;
+  width: 100%;
+  cursor: pointer;
+  user-select: none; -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none;
+}
+
+.controls {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  margin-top: 1rem;
+}
+
+@media (min-width: 720px) {
+  body {
+    display: block;
+  }
+  #generators {
+    width: 100%;
+  }
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+button, input[type="button"], input[type="checkbox"] {
+  touch-action: manipulation;
+}
+
+#reset-button {
+  font-size: 2rem;
+  padding: 1.5rem 3rem;
+  min-height: 80px;
+  border-radius: 10px;
+  border: 1px solid #bbb;
+  background: #f9f9f9;
+  cursor: pointer;
+  transition: transform 0.02s ease, background 0.2s ease;
+  touch-action: manipulation;
+  user-select: none; -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none;
+}
+
+#reset-button:active {
+  transform: scale(0.98);
+}
+
+.synergy-section {
+  margin-top: 1rem;
+}
+.synergy-item {
+  padding: 0.4rem 0;
+  font-size: 0.95rem;
+}
+
+.return-report {
+  background: #fff6e0;
+  border: 1px solid #e0c080;
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  font-size: 1rem;
+}
+.return-report:empty {
+  display: none;
+}
+
+.purchase-suggestion {
+  font-size: 0.95rem;
+  color: #444;
+  margin: 0.5rem 0;
+}
+
+.generator-row { display: flex; flex-wrap: wrap; gap: .65rem; padding: .9rem; margin-bottom: .75rem; border: 1px solid #ccc; border-radius: .6rem; }
+.generator-row.is-target { border: 2px solid #925600; background: #fff8e8; }
+.generator-info, .generator-relations { width: 100%; margin: .2rem 0; overflow-wrap: anywhere; }
+.generator-row .target-button { flex: 1; }
+
+/* Stable cards: live numbers never share a wrapping paragraph. */
+#cookies, #cps, .metric-value {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+#cookies, #cps { display: inline-block; min-width: 10ch; }
+.generator-row { display: block; border: 2px solid #ccc; padding: 1rem; }
+.generator-row.is-target { border-width: 2px; border-color: #925600; }
+.generator-name { font-size: 1.15rem; margin: 0 0 .75rem; }
+.generator-metrics { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .65rem; }
+.generator-metric { min-width: 0; }
+.metric-label { display: block; font-size: .85rem; color: #555; }
+.metric-value { display: block; min-height: 1.6em; line-height: 1.6; overflow: hidden; text-overflow: ellipsis; }
+.generator-relations { margin: .8rem 0; }
+.generator-relation { margin: .4rem 0; }
+#generators .generator-buy, #generators .target-button { display: block; min-height: 56px; margin-top: .6rem; line-height: 1.4; }
+.log-notice { font-size: .85rem; color: #555; }
