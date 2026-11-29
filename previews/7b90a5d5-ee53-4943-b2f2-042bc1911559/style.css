@@ -1,0 +1,115 @@
+/* Global accessibility and touch target improvements */
+:root {
+  font-size: 18px; /* base font size for readability */
+}
+
+html, body {
+  height: 100%;
+}
+
+body {
+  font-family: system-ui, sans-serif;
+  max-width: 860px; /* slightly wider to accommodate larger controls on desktop */
+  margin: 2rem auto;
+  padding: 0 1rem;
+  background: #fff;
+  color: #111;
+}
+
+/* Primary action: click cookie with generous tap target */
+#click-button {
+  font-size: 2rem;
+  padding: 1.5rem 3rem;
+  min-height: 80px; /* larger tap target */
+  border-radius: 10px;
+  border: 1px solid #bbb;
+  background: #f9f9f9;
+  cursor: pointer;
+  transition: transform 0.02s ease, background 0.2s ease;
+  /* Prevent zoom on rapid taps on mobile platforms */
+  touch-action: manipulation;
+  user-select: none; -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none;
+}
+
+#click-button:active {
+  transform: scale(0.98);
+}
+
+/* Generators area: larger, clearly spaced buttons */
+#generators {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  margin: 1.25rem 0 0.5rem 0;
+}
+
+#generators button {
+  min-height: 72px;
+  font-size: 1.15rem;
+  padding: 0.9rem 1rem;
+  border-radius: 8px;
+  border: 1px solid #bbb;
+  background: #f8f8f8;
+  text-align: left;
+  width: 100%;
+  cursor: pointer;
+  /* generous hit area for accessibility */
+  /* min-height defined above to ensure consistent sizing */
+  user-select: none; -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none;
+}
+
+/* Bottom controls */
+.controls {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  margin-top: 1rem;
+}
+
+/* Improve readability on small screens */
+@media (min-width: 720px) {
+  body {
+    display: block;
+  }
+  #generators {
+    width: 100%;
+  }
+}
+
+/* Base box sizing and safe hit areas */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+button, input[type="button"], input[type="checkbox"] {
+  touch-action: manipulation;
+}
+
+/* Ensure reset button is also sized appropriately for accessibility */
+#reset-button {
+  font-size: 2rem;
+  padding: 1.5rem 3rem;
+  min-height: 80px;
+  border-radius: 10px;
+  border: 1px solid #bbb;
+  background: #f9f9f9;
+  cursor: pointer;
+  transition: transform 0.02s ease, background 0.2s ease;
+  /* Respect touch actions for mobile */
+  touch-action: manipulation;
+  user-select: none; -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none;
+}
+
+#reset-button:active {
+  transform: scale(0.98);
+}
+
+/* Synergy items styling */
+.synergy-section {
+  margin-top: 1rem;
+}
+.synergy-item {
+  padding: 0.4rem 0;
+  font-family: monospace;
+  font-size: 0.95rem;
+}
