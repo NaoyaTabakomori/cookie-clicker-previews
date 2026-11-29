@@ -1,6 +1,6 @@
 import {
   createGameState, click, buyGenerator, cookiesPerSecond, tick,
-  reset, serialize, deserialize, generatorCost, GENERATORS,
+  reset, serialize, deserialize, generatorCost, GENERATORS, synergyStatus, SYNERGIES
 } from './game-state.mjs';
 
 const SAVE_KEY = 'cookie-clicker-sandbox:save';
@@ -25,11 +25,13 @@ const cookiesEl = document.getElementById('cookies');
 const cpsEl = document.getElementById('cps');
 const generatorsEl = document.getElementById('generators');
 const consentCheckbox = document.getElementById('consent-checkbox');
+const synergiesEl = document.getElementById('synergies');
 
 function render() {
   cookiesEl.textContent = Math.floor(state.cookies);
   cpsEl.textContent = cookiesPerSecond(state).toFixed(1);
   consentCheckbox.checked = state.consentToLog;
+  // Render generators controls
   generatorsEl.innerHTML = '';
   for (const id of Object.keys(GENERATORS)) {
     const def = GENERATORS[id];
@@ -46,6 +48,15 @@ function render() {
     });
     generatorsEl.appendChild(button);
   }
+  // Render synergy status to UI
+  const statuses = synergyStatus(state);
+  synergiesEl.innerHTML = '';
+  statuses.forEach((s) => {
+    const div = document.createElement('div');
+    div.className = 'synergy-item';
+    div.textContent = `Source ${s.source} -> Target ${s.target}: tier ${s.tier} (unlocked: ${s.unlocked ? 'yes' : 'no'}), next at ${s.nextThresholdAt}, multiplier ${s.multiplier.toFixed(3)}`;
+    synergiesEl.appendChild(div);
+  });
 }
 
 document.getElementById('click-button').addEventListener('click', () => {

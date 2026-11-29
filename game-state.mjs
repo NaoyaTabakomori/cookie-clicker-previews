@@ -5,6 +5,12 @@ export const GENERATORS = {
   farm: { label: 'クッキー農場', baseCost: 100, costGrowth: 1.15, cps: 1 },
 };
 
+// Threshold-based synergistic bonuses between generators. New: SYNERGIES and synergyStatus
+export const SYNERGIES = [
+  // When cursor owned reaches threshold, farm gains a bonus per tier on its cps
+  { source: 'cursor', target: 'farm', threshold: 10, bonusPerTier: 0.2 }
+];
+
 const SAVE_VERSION = 1;
 
 export function createGameState() {
@@ -55,10 +61,23 @@ export function buyGenerator(state, generatorId) {
 }
 
 export function cookiesPerSecond(state) {
-  return Object.entries(state.generators).reduce(
-    (total, [id, owned]) => total + owned * GENERATORS[id].cps,
-    0,
-  );
+  // Compute multipliers from SYNERGIES for each target
+  let total = 0;
+  for (const [id, owned] of Object.entries(state.generators)) {
+    // base cps for this generator
+    const base = GENERATORS[id].cps * owned;
+    // compute multiplier for this target due to all synergies
+    let multiplier = 1;
+    for (const s of SYNERGIES) {
+      if (s.target === id) {
+        const sourceOwned = state.generators[s.source] ?? 0;
+        const tier = Math.floor(sourceOwned / s.threshold);
+        multiplier += tier * s.bonusPerTier;
+      }
+    }
+    total += base * multiplier;
+  }
+  return total;
 }
 
 export function tick(state, deltaMs) {
@@ -95,4 +114,27 @@ export function deserialize(json) {
     }
   }
   return parsed;
+}
+
+// New helper: provide synergy status for UI (and tests)
+export function synergyStatus(state) {
+  const results = SYNERGIES.map((s) => {
+    const owned = state.generators[s.source] ?? 0;
+    const tier = Math.floor(owned / s.threshold);
+    const unlocked = tier >= 1;
+    const nextThresholdAt = (tier + 1) * s.threshold;
+    const multiplier = 1 + tier * s.bonusPerTier;
+    return {
+      source: s.source,
+      target: s.target,
+      owned,
+      threshold: s.threshold,
+      bonusPerTier: s.bonusPerTier,
+      tier,
+      unlocked,
+      nextThresholdAt,
+      multiplier,
+    };
+  });
+  return results;
 }

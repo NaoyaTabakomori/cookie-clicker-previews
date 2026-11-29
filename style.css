@@ -103,3 +103,13 @@ button, input[type="button"], input[type="checkbox"] {
 #reset-button:active {
   transform: scale(0.98);
 }
+
+/* Synergy items styling */
+.synergy-section {
+  margin-top: 1rem;
+}
+.synergy-item {
+  padding: 0.4rem 0;
+  font-family: monospace;
+  font-size: 0.95rem;
+}
