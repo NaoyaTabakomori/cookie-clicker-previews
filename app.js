@@ -1,7 +1,7 @@
 import {
   createGameState, click, buyGenerator, cookiesPerSecond, tick,
   reset, serialize, deserialize, generatorCost, GENERATORS, synergyStatus,
-  applyOfflineProgress, formatReturnReport, nextPurchaseSuggestion, formatPurchaseSuggestion,
+  applyOfflineProgress, formatReturnReport, purchaseOptions, setTarget,
 } from './game-state.mjs';
 
 const SAVE_KEY = 'cookie-clicker-sandbox:save';
@@ -44,21 +44,53 @@ function render() {
   cpsEl.textContent = cookiesPerSecond(state).toFixed(1);
   consentCheckbox.checked = state.consentToLog;
 
+  const options = purchaseOptions(state);
   generatorsEl.innerHTML = '';
-  for (const id of Object.keys(GENERATORS)) {
-    const def = GENERATORS[id];
-    const owned = state.generators[id];
-    const cost = generatorCost(id, owned);
+  for (const opt of options) {
+    const row = document.createElement('div');
+    row.className = 'generator-row';
+
     const button = document.createElement('button');
     button.type = 'button';
-    button.textContent = `${def.label} (所持: ${owned}, 価格: ${cost})`;
-    button.disabled = state.cookies < cost;
+    button.textContent = `${opt.label} (所持: ${opt.owned}, 価格: ${opt.cost})`;
+    button.disabled = state.cookies < opt.cost;
     button.addEventListener('click', () => {
-      state = buyGenerator(state, id);
+      state = buyGenerator(state, opt.generatorId);
       saveState(state);
       render();
     });
-    generatorsEl.appendChild(button);
+    row.appendChild(button);
+
+    const info = document.createElement('span');
+    info.className = 'generator-info';
+    const etaText = opt.secondsUntilAffordable === null ? '計算不可' :
+      opt.secondsUntilAffordable === 0 ? '購入可能' : `約${Math.ceil(opt.secondsUntilAffordable)}秒後に購入可能`;
+    info.textContent = `購入直後の増分: 毎秒+${opt.deltaCps.toFixed(2)}枚, ${etaText}`;
+    const funds = Math.min(100, Math.floor(state.cookies / opt.cost * 100));
+    info.textContent += `。購入資金: ${Math.floor(state.cookies)} / ${opt.cost}枚 (${funds}%)`;
+    const related = synergyStatus(state).filter(s => s.source === opt.generatorId || s.target === opt.generatorId);
+    const relations = document.createElement('p');
+    relations.className = 'generator-relations';
+    relations.textContent = related.map(s => `${GENERATORS[s.source].label}: ${state.generators[s.source] ?? 0} / ${s.nextThresholdAt}台で${GENERATORS[s.target].label}を強化`).join('。');
+    row.appendChild(info);
+    row.appendChild(relations);
+
+    const targetButton = document.createElement('button');
+    targetButton.type = 'button';
+    targetButton.className = 'target-button';
+    targetButton.textContent = opt.isTarget ? '目標解除' : '目標に設定';
+    targetButton.addEventListener('click', () => {
+      state = setTarget(state, opt.isTarget ? null : opt.generatorId);
+      saveState(state);
+      render();
+    });
+    row.appendChild(targetButton);
+
+    if (opt.isTarget) {
+      row.classList.add('is-target');
+    }
+
+    generatorsEl.appendChild(row);
   }
 
   const statuses = synergyStatus(state);
@@ -76,8 +108,7 @@ function render() {
     returnReportEl.textContent = returnReportText;
   }
   if (suggestionEl) {
-    const suggestion = nextPurchaseSuggestion(state);
-    suggestionEl.textContent = formatPurchaseSuggestion(suggestion);
+    suggestionEl.textContent = '上の一覧で各設備の価格・増分・待ち時間を比較し、自由に目標を選べます。';
   }
 }
 

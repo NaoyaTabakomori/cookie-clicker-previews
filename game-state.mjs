@@ -3,10 +3,16 @@ export const CLICK_YIELD = 1;
 export const GENERATORS = {
   cursor: { label: '自動クリッカー', baseCost: 10, costGrowth: 1.15, cps: 0.1 },
   farm: { label: 'クッキー農場', baseCost: 100, costGrowth: 1.15, cps: 1 },
+  oven: { label: 'オーブン', baseCost: 700, costGrowth: 1.15, cps: 6 },
+  lab: { label: '研究所', baseCost: 1800, costGrowth: 1.15, cps: 10 },
 };
 
 export const SYNERGIES = [
-  { source: 'cursor', target: 'farm', threshold: 10, bonusPerTier: 0.2 }
+  { source: 'cursor', target: 'farm', threshold: 10, bonusPerTier: 0.2 },
+  { source: 'oven', target: 'farm', threshold: 5, bonusPerTier: 0.4 },
+  { source: 'farm', target: 'oven', threshold: 10, bonusPerTier: 0.4 },
+  { source: 'lab', target: 'cursor', threshold: 3, bonusPerTier: 0.8 },
+  { source: 'cursor', target: 'lab', threshold: 20, bonusPerTier: 0.4 },
 ];
 
 export const MAX_OFFLINE_MS = 24 * 60 * 60 * 1000;
@@ -22,6 +28,7 @@ export function createGameState() {
     consentToLog: false,
     log: [],
     lastSavedAt: null,
+    targetGenerator: null,
   };
 }
 
@@ -94,6 +101,9 @@ export function serialize(state) {
   return JSON.stringify(state);
 }
 
+const LEGACY_REQUIRED_GENERATORS = ['cursor', 'farm'];
+const NEW_GENERATORS = ['oven', 'lab'];
+
 export function deserialize(json) {
   const parsed = JSON.parse(json);
   if (parsed.version !== SAVE_VERSION) {
@@ -105,9 +115,17 @@ export function deserialize(json) {
   if (!Number.isFinite(parsed.totalClicks) || parsed.totalClicks < 0) {
     throw new Error('Invalid save: totalClicks must be a non-negative finite number');
   }
-  for (const id of Object.keys(GENERATORS)) {
+  for (const id of LEGACY_REQUIRED_GENERATORS) {
     const owned = parsed.generators?.[id];
     if (!Number.isInteger(owned) || owned < 0) {
+      throw new Error(`Invalid save: generators.${id} must be a non-negative integer`);
+    }
+  }
+  for (const id of NEW_GENERATORS) {
+    const owned = parsed.generators?.[id];
+    if (owned === undefined) {
+      parsed.generators[id] = 0;
+    } else if (!Number.isInteger(owned) || owned < 0) {
       throw new Error(`Invalid save: generators.${id} must be a non-negative integer`);
     }
   }
@@ -115,6 +133,11 @@ export function deserialize(json) {
     parsed.lastSavedAt = null;
   } else if (parsed.lastSavedAt !== null && !Number.isFinite(parsed.lastSavedAt)) {
     throw new Error('Invalid save: lastSavedAt must be null or a finite number');
+  }
+  if (!('targetGenerator' in parsed) || parsed.targetGenerator === undefined) {
+    parsed.targetGenerator = null;
+  } else if (parsed.targetGenerator !== null && !Object.hasOwn(GENERATORS, parsed.targetGenerator)) {
+    throw new Error('Invalid save: targetGenerator must be null or a known generator id');
   }
   return parsed;
 }
@@ -224,4 +247,40 @@ export function formatPurchaseSuggestion(suggestion) {
   }
   const seconds = Math.ceil(suggestion.secondsUntilAffordable);
   return `${suggestion.label}まであと約${seconds}秒で購入できる見込みです(価格: ${suggestion.cost}枚)。`;
+}
+
+export function setTarget(state, generatorId) {
+  if (generatorId !== null && !Object.hasOwn(GENERATORS, generatorId)) {
+    throw new Error(`Unknown generator: ${generatorId}`);
+  }
+  return { ...state, targetGenerator: generatorId };
+}
+
+export function purchaseOptions(state) {
+  const currentCps = cookiesPerSecond(state);
+  return Object.keys(GENERATORS).map((id) => {
+    const owned = state.generators[id] ?? 0;
+    const cost = generatorCost(id, owned);
+    const funded = cost <= state.cookies ? state : { ...state, cookies: cost };
+    const afterBuy = buyGenerator(funded, id);
+    const deltaCps = cookiesPerSecond(afterBuy) - cookiesPerSecond(funded);
+    const shortfall = Math.max(0, cost - state.cookies);
+    let secondsUntilAffordable;
+    if (shortfall === 0) {
+      secondsUntilAffordable = 0;
+    } else if (currentCps > 0) {
+      secondsUntilAffordable = shortfall / currentCps;
+    } else {
+      secondsUntilAffordable = null;
+    }
+    return {
+      generatorId: id,
+      label: GENERATORS[id].label,
+      cost,
+      owned,
+      deltaCps,
+      secondsUntilAffordable,
+      isTarget: state.targetGenerator === id,
+    };
+  });
 }
