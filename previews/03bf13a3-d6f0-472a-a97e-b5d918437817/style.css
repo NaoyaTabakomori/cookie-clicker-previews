@@ -1,0 +1,223 @@
+/* Global accessibility and touch target improvements */
+:root {
+  font-size: 18px; /* base font size for readability */
+}
+
+html, body {
+  height: 100%;
+}
+
+body {
+  font-family: system-ui, sans-serif;
+  max-width: 860px;
+  margin: 2rem auto;
+  padding: 0 1rem;
+  background: #fff;
+  color: #111;
+}
+
+#click-button {
+  font-size: 2rem;
+  padding: 1.5rem 3rem;
+  min-height: 80px;
+  border-radius: 10px;
+  border: 1px solid #bbb;
+  background: #f9f9f9;
+  cursor: pointer;
+  transition: transform 0.02s ease, background 0.2s ease;
+  touch-action: manipulation;
+  user-select: none; -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none;
+}
+
+#click-button:active {
+  transform: scale(0.98);
+}
+
+#generators {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  margin: 1.25rem 0 0.5rem 0;
+}
+
+#generators button {
+  min-height: 72px;
+  font-size: 1.15rem;
+  padding: 0.9rem 1rem;
+  border-radius: 8px;
+  border: 1px solid #bbb;
+  background: #f8f8f8;
+  text-align: left;
+  width: 100%;
+  cursor: pointer;
+  user-select: none; -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none;
+}
+
+.controls {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  margin-top: 1rem;
+}
+
+@media (min-width: 720px) {
+  body {
+    display: block;
+  }
+  #generators {
+    width: 100%;
+  }
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+button, input[type="button"], input[type="checkbox"] {
+  touch-action: manipulation;
+}
+
+#reset-button {
+  font-size: 2rem;
+  padding: 1.5rem 3rem;
+  min-height: 80px;
+  border-radius: 10px;
+  border: 1px solid #bbb;
+  background: #f9f9f9;
+  cursor: pointer;
+  transition: transform 0.02s ease, background 0.2s ease;
+  touch-action: manipulation;
+  user-select: none; -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none;
+}
+
+#reset-button:active {
+  transform: scale(0.98);
+}
+
+.synergy-section {
+  margin-top: 1rem;
+}
+
+.return-report {
+  background: #fff6e0;
+  border: 1px solid #e0c080;
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  font-size: 1rem;
+}
+.return-report:empty {
+  display: none;
+}
+
+.purchase-suggestion {
+  font-size: 0.95rem;
+  color: #444;
+  margin: 0.5rem 0;
+}
+
+/* Stable cards: live numbers never share a wrapping paragraph, and never
+   change the height/width of their container when the digit count changes
+   (e.g. 9 -> 10, 99 -> 100). Every numeric/label piece gets a fixed-width,
+   single-line box so purchasing never shifts the card or later cards. */
+#cookies, #cps {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  display: inline-block;
+  min-width: 10ch;
+}
+
+.generator-row {
+  display: block;
+  border: 2px solid #ccc;
+  border-radius: .6rem;
+  padding: 1rem;
+  margin-bottom: .75rem;
+}
+.generator-row.is-target {
+  border-color: #925600;
+  background: #fff8e8;
+}
+
+.generator-name {
+  font-size: 1.15rem;
+  margin: 0 0 .75rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.generator-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(7.5ch, 1fr));
+  gap: .65rem;
+}
+.generator-metric {
+  min-width: 0;
+  min-height: 3.2em;
+}
+.metric-label {
+  display: block;
+  font-size: .85rem;
+  color: #555;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  height: 1.2em;
+  line-height: 1.2;
+}
+.metric-value {
+  display: block;
+  min-height: 1.6em;
+  line-height: 1.6;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Relation rows: equipment name/relation label is on its own fixed-height
+   single-line slot; the numeric progress (which changes digit-count on
+   purchase) is isolated into its own fixed-width single-line slot so the
+   row never grows/shrinks in height or width when numbers change. */
+.generator-relations {
+  margin: .8rem 0;
+}
+.generator-relation,
+.synergy-item {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: baseline;
+  gap: .5rem;
+  margin: .4rem 0;
+  min-height: 1.6em;
+  line-height: 1.6;
+}
+.relation-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.relation-progress {
+  flex: 0 0 auto;
+  display: inline-block;
+  min-width: 9ch;
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+#generators .generator-buy,
+#generators .target-button {
+  display: block;
+  width: 100%;
+  min-height: 56px;
+  margin-top: .6rem;
+  line-height: 1.4;
+}
+
+.log-notice {
+  font-size: .85rem;
+  color: #555;
+}
